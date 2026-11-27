@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Netic Hub Mobile Prototype</title>
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#F4F6F3;--card:#FFFFFF;--fg:#111814;--muted:#59615B;--line:#DDE3DC;--accent:#157F3D;--accent-soft:#E3F1E7}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:Inter,system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 40px) max(20px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 40px) max(20px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:24px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{width:44px;height:44px;border-radius:11px}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1{font-size:28px;line-height:1.15;margin:0;text-wrap:balance}
+p{margin:0;font-size:15px;line-height:1.55;color:var(--muted)}
+.picks{display:grid;gap:12px}
+a.pick{display:flex;align-items:center;gap:16px;padding:18px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:var(--fg);text-decoration:none;min-height:76px}
+a.pick:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+a.pick.here{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.ico{width:44px;height:44px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;flex:none}
+.pick b{display:block;font-size:17px}
+.pick span{font-size:14px;color:var(--muted)}
+.tag{margin-left:auto;font-size:12px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:4px 8px;border-radius:999px;visibility:hidden}
+.here .tag{visibility:visible}
+details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 18px}
+summary{font-weight:600;font-size:15px;cursor:pointer;min-height:28px;display:flex;align-items:center}
+ol{margin:10px 0 4px;padding-left:20px;color:var(--muted);font-size:14px;line-height:1.6}
+.note{font-size:13px}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">
+    <img src="icon-192.png" alt="">
+    <div>
+      <div class="eyebrow">Prototype for review</div>
+      <h1>Netic Hub mobile</h1>
+    </div>
+  </div>
+  <p>Interactive mockups of the Flagged calls inbox for iOS and Android. All data is sample data. Open the one that matches your phone, or try both.</p>
+
+  <div class="picks">
+    <a class="pick" id="pick-ios" href="ios.html">
+      <span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"></rect><path d="M10 18h4"></path></svg></span>
+      <span><b>iOS version</b><span>iPhone design, swipe left for actions</span></span>
+      <em class="tag">Your phone</em>
+    </a>
+    <a class="pick" id="pick-android" href="android.html">
+      <span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"></rect><path d="M9 5h6"></path></svg></span>
+      <span><b>Android version</b><span>Material design, swipe either way to resolve</span></span>
+      <em class="tag">Your phone</em>
+    </a>
+  </div>
+
+  <details open>
+    <summary>Open it full screen, like an app</summary>
+    <ol>
+      <li><b>iPhone (Safari):</b> open the iOS version, tap Share, then <b>Add to Home Screen</b>. Launch it from the new icon.</li>
+      <li><b>Android (Chrome):</b> open the Android version, tap the ⋮ menu, then <b>Add to Home screen</b> or <b>Install app</b>. Launch it from the new icon.</li>
+    </ol>
+  </details>
+
+  <details>
+    <summary>Things to try</summary>
+    <ol>
+      <li>Tap a call to see Activity and Details.</li>
+      <li>Play a recording, change speed, tap the bar to seek, open the transcript.</li>
+      <li>Resolve a call, then tap Undo.</li>
+      <li>Assign a call or add a note.</li>
+      <li>Search, filter chips, and the tenant switcher.</li>
+      <li>Tabs: Transferred, All, Analytics, and More › Handled by Netic.</li>
+    </ol>
+  </details>
+  <p class="note">Changes you make (resolving, notes) reset when the page reloads.</p>
+</main>
+<script>
+(function(){
+  var ua = navigator.userAgent || '';
+  var id = /android/i.test(ua) ? 'pick-android' : (/iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) ? 'pick-ios' : null;
+  if (id) document.getElementById(id).classList.add('here');
+})();
+</script>
+</body>
+</html>

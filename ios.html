@@ -1,0 +1,1121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="netic-ios.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Netic Hub iOS</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Netic Hub">
+<meta name="theme-color" content="#F9F9FB">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#157F3D}a:hover{color:#0F5F2D}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent}
+input,textarea{font:inherit}
+.scroll{overflow-y:auto;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.hs{overflow-x:auto;scrollbar-width:none}
+.hs::-webkit-scrollbar{display:none}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes pulse{0%{opacity:1}50%{opacity:.3}100%{opacity:1}}
+.pulse{animation:pulse 1.4s ease-in-out infinite}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.sheet{animation:sheetUp .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.fade{animation:fadeIn .2s ease}
+@keyframes pushIn{from{transform:translateX(48px);opacity:.5}to{transform:none;opacity:1}}
+.push{animation:pushIn .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes toastIn{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
+.toast{animation:toastIn .25s ease}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #157F3D;outline-offset:2px}
+</style>
+
+<style>
+:root{color-scheme:light}
+html,body{height:100%;margin:0;background:#F2F2F7;overscroll-behavior:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;background:#F2F2F7}
+#app>div{flex:1;min-height:0}
+@media (min-width:600px){
+  html,body{background:#E7E8EA}
+  #app{left:50%;right:auto;width:430px;margin-left:-215px;top:16px;bottom:16px;border-radius:28px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.18)}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<template id="tpl">
+
+<div style="width:100%;height:100%;position:relative;overflow:hidden;background:#F2F2F7;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,system-ui,sans-serif;color:#111111;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased">
+
+<!-- ============ LIST ============ -->
+<sc-if value="{{isList}}" hint-placeholder-val="{{ true }}">
+<div style="flex:1;min-height:0;display:flex;flex-direction:column">
+  <div style="padding:calc(env(safe-area-inset-top, 0px) + 6px) 8px 0 8px;height:44px;box-sizing:content-box;display:flex;align-items:center;justify-content:space-between">
+    <sc-if value="{{fromMore}}" hint-placeholder-val="{{ false }}">
+      <button onClick="{{backToMore}}" style="height:44px;display:flex;align-items:center;gap:2px;padding:0 8px 0 0;color:#157F3D;font-size:17px">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>More
+      </button>
+    </sc-if>
+    <sc-if value="{{notFromMore}}" hint-placeholder-val="{{ true }}">
+      <button onClick="{{openTenant}}" aria-label="Switch tenant" style="height:44px;display:flex;align-items:center;gap:8px;padding:0 8px;font-size:15px;font-weight:600;color:#111111">
+        <span style="width:30px;height:30px;border-radius:8px;background:#111111;color:#FFFFFF;display:flex;align-items:center;justify-content:center">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"></rect><path d="M10 21v-3h4v3M9 7h.01M15 7h.01M12 7h.01M9 11h.01M15 11h.01M12 11h.01M9 15h.01M15 15h.01M12 15h.01"></path></svg>
+        </span>
+        <span>{{tenantLabel}}</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6B6B70" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+      </button>
+    </sc-if>
+    <button aria-label="Account and settings" onClick="{{goMore}}" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center">
+      <span style="width:34px;height:34px;border-radius:17px;background:#DCEFE2;color:#145C30;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center">NA</span>
+    </button>
+  </div>
+
+  <div style="padding:2px 16px 10px;display:flex;align-items:baseline;gap:10px">
+    <h1 style="margin:0;font-size:34px;font-weight:700;letter-spacing:0.2px">{{queueTitle}}</h1>
+    <span style="font-size:17px;font-weight:600;color:#157F3D;font-variant-numeric:tabular-nums">{{queueCount}}</span>
+  </div>
+
+  <div style="padding:0 16px 10px">
+    <label style="display:flex;align-items:center;gap:6px;height:38px;padding:0 8px;border-radius:10px;background:#E4E4E9;color:#6B6B70">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+      <input type="text" value="{{query}}" onChange="{{onQuery}}" placeholder="Search name, number or summary" aria-label="Search calls" style="flex:1;min-width:0;border:0;background:transparent;outline:none;font-size:17px;color:#111111">
+      <sc-if value="{{hasQuery}}" hint-placeholder-val="{{ false }}">
+        <button aria-label="Clear search" onClick="{{clearQuery}}" style="width:28px;height:28px;display:flex;align-items:center;justify-content:center;color:#6B6B70">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#8E8E93"></circle><path d="M15 9l-6 6M9 9l6 6" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"></path></svg>
+        </button>
+      </sc-if>
+    </label>
+  </div>
+
+  <div style="padding:0 16px 10px">
+    <div role="group" aria-label="Channel" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;padding:2px;border-radius:9px;background:#E4E4E9">
+      <sc-for list="{{channels}}" as="ch" hint-placeholder-count="2">
+        <button onClick="{{ch.pick}}" aria-pressed="{{ch.pressed}}" style="height:30px;border-radius:7px;font-size:14px;font-weight:{{ch.weight}};background:{{ch.bg}};box-shadow:{{ch.shadow}};display:flex;align-items:center;justify-content:center;gap:6px;text-align:center">{{ch.label}}</button>
+      </sc-for>
+    </div>
+  </div>
+
+  <div class="hs" style="display:flex;gap:8px;padding:0 16px 12px">
+    <sc-for list="{{chips}}" as="c" hint-placeholder-count="5">
+      <button onClick="{{c.pick}}" aria-pressed="{{c.pressed}}" style="flex:none;height:34px;padding:0 13px;border-radius:17px;font-size:14px;font-weight:500;border:1px solid {{c.border}};background:{{c.bg}};color:{{c.fg}};display:flex;align-items:center;gap:5px;box-sizing:border-box">
+        <sc-if value="{{c.isDate}}" hint-placeholder-val="{{ false }}">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>
+        </sc-if>
+        {{c.label}}
+      </button>
+    </sc-for>
+  </div>
+
+  <div class="scroll" style="flex:1;min-height:0;padding:0 16px 20px">
+    <sc-if value="{{hasRows}}" hint-placeholder-val="{{ true }}">
+      <div style="background:#FFFFFF;border-radius:12px;overflow:hidden">
+        <sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+          <div style="position:relative;overflow:hidden;border-top:{{r.sep}}">
+            <div style="position:absolute;top:0;right:0;bottom:0;display:flex;visibility:{{r.actVis}}">
+              <button onClick="{{r.assign}}" style="width:75px;background:#636366;color:#FFFFFF;font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M19 8v6M22 11h-6"></path></svg>
+                Assign
+              </button>
+              <button onClick="{{r.resolve}}" style="width:75px;background:#157F3D;color:#FFFFFF;font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg>
+                {{r.resolveLabel}}
+              </button>
+            </div>
+            <button onClick="{{r.open}}" onPointerDown="{{r.down}}" onPointerMove="{{r.move}}" onPointerUp="{{r.up}}" onPointerCancel="{{r.up}}" style="touch-action:pan-y;-webkit-user-select:none;user-select:none;position:relative;width:100%;display:flex;align-items:center;gap:10px;padding:11px 12px 11px 14px;box-sizing:border-box;background:#FFFFFF;transform:translateX({{r.dx}}px);transition:{{r.trans}};touch-action:pan-y;user-select:none">
+              <span style="width:8px;height:8px;border-radius:4px;flex:none;background:{{r.unreadBg}};align-self:flex-start;margin-top:26px"></span>
+              <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px">
+                <span style="display:flex;align-items:center;gap:6px;font-size:13px;color:#6B6B70">
+                  <span style="font-variant-numeric:tabular-nums">{{r.time}}</span>
+                  <sc-if value="{{r.isTransfer}}" hint-placeholder-val="{{ false }}">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#B03A0B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-label="Transferred" role="img"><path d="M8 3L4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4"></path></svg>
+                  </sc-if>
+                  <sc-if value="{{r.isCall}}" hint-placeholder-val="{{ true }}">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-label="Call" role="img"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"></path></svg>
+                  </sc-if>
+                  <span style="margin-left:auto;display:flex;align-items:center;gap:6px">
+                    <sc-if value="{{r.hasAssignee}}" hint-placeholder-val="{{ false }}">
+                      <span aria-label="Assigned" style="height:20px;min-width:20px;padding:0 5px;border-radius:10px;background:#DCEFE2;color:#145C30;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;box-sizing:border-box">{{r.assigneeInitials}}</span>
+                    </sc-if>
+                    <span aria-label="Tenant" style="width:20px;height:20px;border-radius:5px;border:1px solid #D1D1D6;font-size:11px;font-weight:600;color:#3A3A3C;display:flex;align-items:center;justify-content:center;box-sizing:border-box">{{r.tenant}}</span>
+                  </span>
+                </span>
+                <span style="display:flex;align-items:center;gap:8px">
+                  <span class="ell" style="flex:1;min-width:0;font-size:16px;font-weight:600;color:#111111">{{r.name}}</span>
+                  <sc-if value="{{r.hasTag}}" hint-placeholder-val="{{ false }}">
+                    <span style="flex:none;height:22px;padding:0 8px;border-radius:11px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:5px;background:{{r.tagBg}};color:{{r.tagFg}}">
+                      <sc-if value="{{r.tagLive}}" hint-placeholder-val="{{ false }}"><span class="pulse" style="width:6px;height:6px;border-radius:3px;background:#E25B12"></span></sc-if>
+                      {{r.tag}}
+                    </span>
+                  </sc-if>
+                </span>
+              </span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#B4B4BA" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M9 18l6-6-6-6"></path></svg>
+            </button>
+          </div>
+        </sc-for>
+      </div>
+      <p style="margin:12px 0 0;text-align:center;font-size:13px;color:#6B6B70">Swipe a call left to assign or resolve</p>
+    </sc-if>
+    <sc-if value="{{noRows}}" hint-placeholder-val="{{ false }}">
+      <div style="padding:72px 24px;text-align:center;color:#6B6B70;display:flex;flex-direction:column;align-items:center;gap:8px">
+        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#B4B4BA" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M8 12l3 3 5-6"></path></svg>
+        <div style="font-size:17px;font-weight:600;color:#111111">{{emptyTitle}}</div>
+        <div style="font-size:15px">{{emptyBody}}</div>
+      </div>
+    </sc-if>
+  </div>
+</div>
+</sc-if>
+
+<!-- ============ DETAIL ============ -->
+<sc-if value="{{isDetail}}" hint-placeholder-val="{{ false }}">
+<div class="push" style="flex:1;min-height:0;display:flex;flex-direction:column">
+  <div style="padding:calc(env(safe-area-inset-top, 0px) + 6px) 4px 0 4px;height:44px;box-sizing:content-box;display:flex;align-items:center;justify-content:space-between">
+    <button onClick="{{back}}" style="height:44px;display:flex;align-items:center;gap:0;padding:0 8px 0 0;color:#157F3D;font-size:17px">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>{{backLabel}}
+    </button>
+    <div style="display:flex">
+      <button aria-label="Call customer" onClick="{{callCustomer}}" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#157F3D">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"></path></svg>
+      </button>
+      <button aria-label="More actions" onClick="{{openMore}}" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#157F3D">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><circle cx="7.5" cy="12" r="1" fill="currentColor"></circle><circle cx="12" cy="12" r="1" fill="currentColor"></circle><circle cx="16.5" cy="12" r="1" fill="currentColor"></circle></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="scroll" style="flex:1;min-height:0;padding:4px 16px 24px">
+    <h1 style="margin:0;font-size:26px;line-height:1.15;font-weight:700">{{sel.name}}</h1>
+    <div style="display:flex;align-items:center;gap:6px;margin-top:4px">
+      <button onClick="{{callCustomer}}" style="font-size:16px;color:#157F3D;height:32px">{{sel.phone}}</button>
+      <button aria-label="Copy phone number" onClick="{{copyPhone}}" style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;color:#157F3D">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+      </button>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px">
+      <sc-if value="{{sel.hasTag}}" hint-placeholder-val="{{ true }}">
+        <span style="height:26px;padding:0 10px;border-radius:13px;font-size:13px;font-weight:600;display:flex;align-items:center;background:{{sel.tagBg}};color:{{sel.tagFg}}">{{sel.tag}}</span>
+      </sc-if>
+      <span style="height:26px;padding:0 10px;border-radius:13px;font-size:13px;font-weight:500;display:flex;align-items:center;background:#FFFFFF;color:#3A3A3C;border:1px solid #E0E0E5;box-sizing:border-box">{{sel.tenantChip}}</span>
+      <button onClick="{{assignSel}}" style="height:26px;padding:0 10px;border-radius:13px;font-size:13px;font-weight:500;display:flex;align-items:center;gap:5px;background:#FFFFFF;color:#3A3A3C;border:1px solid #E0E0E5;box-sizing:border-box">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        {{sel.assigneeLabel}}
+      </button>
+    </div>
+
+    <div role="group" aria-label="Call view" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;padding:2px;border-radius:9px;background:#E4E4E9;margin:16px 0 14px">
+      <sc-for list="{{detailTabs}}" as="dt" hint-placeholder-count="2">
+        <button onClick="{{dt.pick}}" aria-pressed="{{dt.pressed}}" style="height:30px;border-radius:7px;font-size:14px;font-weight:{{dt.weight}};background:{{dt.bg}};box-shadow:{{dt.shadow}};display:flex;align-items:center;justify-content:center;text-align:center">{{dt.label}}</button>
+      </sc-for>
+    </div>
+
+    <sc-if value="{{isActivity}}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <sc-for list="{{calls}}" as="c" hint-placeholder-count="2">
+          <div style="background:#FFFFFF;border-radius:14px;overflow:hidden">
+            <button onClick="{{c.toggle}}" aria-expanded="{{c.expandedStr}}" style="width:100%;display:flex;align-items:flex-start;gap:8px;padding:14px 14px 10px 10px;box-sizing:border-box">
+              <span style="display:flex;width:20px;height:20px;align-items:center;justify-content:center;color:#6B6B70;transform:rotate({{c.rot}}deg);transition:transform .2s ease">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg>
+              </span>
+              <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+                <span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                  <span style="font-size:16px;font-weight:600">{{c.date}}</span>
+                  <span style="height:22px;padding:0 8px;border-radius:6px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:5px;background:{{c.stBg}};color:{{c.stFg}}">
+                    <sc-if value="{{c.isLive}}" hint-placeholder-val="{{ false }}"><span class="pulse" style="width:6px;height:6px;border-radius:3px;background:#E25B12"></span></sc-if>
+                    {{c.status}}
+                  </span>
+                </span>
+                <span style="display:flex;align-items:center;gap:5px;font-size:13px;color:#6B6B70">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 2v6h6M22 2l-6 6"></path><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"></path></svg>
+                  {{c.dir}}
+                </span>
+              </span>
+            </button>
+            <div style="padding:0 14px 14px 38px">
+              <div style="display:flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:#157F3D;margin-bottom:4px">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 6.2L20.5 10l-6.3 2L12 18.5 9.8 12 3.5 10l6.3-1.8z"></path></svg>
+                AI Summary
+              </div>
+              <div style="font-size:15px;line-height:1.42;color:#1C1C1E">{{c.summary}}</div>
+            </div>
+            <sc-if value="{{c.showPlayer}}" hint-placeholder-val="{{ true }}">
+              <div style="margin:0 12px 12px;border:1px solid #E5E5EA;border-radius:12px;overflow:hidden">
+                <div style="display:flex;align-items:center;gap:8px;padding:8px 10px">
+                  <button aria-label="{{c.playAria}}" onClick="{{c.play}}" style="width:40px;height:40px;flex:none;border-radius:20px;background:#157F3D;color:#FFFFFF;display:flex;align-items:center;justify-content:center">
+                    <sc-if value="{{c.paused}}" hint-placeholder-val="{{ true }}"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"></path></svg></sc-if>
+                    <sc-if value="{{c.playing}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.5" width="4" height="15" rx="1" fill="currentColor"></rect><rect x="14" y="4.5" width="4" height="15" rx="1" fill="currentColor"></rect></svg></sc-if>
+                  </button>
+                  <span style="font-size:12px;color:#6B6B70;font-variant-numeric:tabular-nums;width:30px;text-align:right">{{c.posLabel}}</span>
+                  <button aria-label="Seek in recording" onClick="{{c.scrub}}" style="flex:1;min-width:0;height:40px;display:flex;align-items:center">
+                    <span style="position:relative;display:block;width:100%;height:4px;border-radius:2px;background:#E5E5EA">
+                      <span style="position:absolute;left:0;top:0;bottom:0;width:{{c.pct}}%;border-radius:2px;background:#157F3D"></span>
+                      <span style="position:absolute;top:50%;left:{{c.pct}}%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:7px;background:#FFFFFF;box-shadow:0 1px 4px rgba(0,0,0,.35)"></span>
+                    </span>
+                  </button>
+                  <span style="font-size:12px;color:#6B6B70;font-variant-numeric:tabular-nums;width:30px">{{c.durLabel}}</span>
+                  <button aria-label="Playback speed" onClick="{{c.cycleSpeed}}" style="min-width:40px;height:28px;padding:0 6px;border-radius:14px;background:#F2F2F7;font-size:12px;font-weight:700;color:#3A3A3C;text-align:center">{{c.speedLabel}}</button>
+                </div>
+                <button onClick="{{c.openTranscript}}" style="width:100%;display:flex;align-items:center;gap:8px;padding:12px;border-top:1px solid #E5E5EA;font-size:15px;font-weight:600;box-sizing:border-box">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6M8 13h8M8 17h6"></path></svg>
+                  Transcript
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#B4B4BA" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-left:auto"><path d="M9 18l6-6-6-6"></path></svg>
+                </button>
+              </div>
+            </sc-if>
+            <sc-if value="{{c.showLive}}" hint-placeholder-val="{{ false }}">
+              <div style="margin:0 12px 12px;padding:10px 12px;border-radius:12px;background:#FFF5EE;display:flex;align-items:center;gap:10px">
+                <span class="pulse" style="width:10px;height:10px;border-radius:5px;background:#E25B12;flex:none"></span>
+                <span style="flex:1;font-size:15px;font-weight:600;color:#7A2A06">On call · <span style="font-variant-numeric:tabular-nums">{{c.liveLabel}}</span></span>
+                <button onClick="{{c.listen}}" style="height:36px;padding:0 14px;border-radius:18px;background:#FFFFFF;border:1px solid #F3C9AE;font-size:14px;font-weight:600;color:#7A2A06;display:flex;align-items:center;gap:6px">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"></path></svg>
+                  Listen in
+                </button>
+              </div>
+            </sc-if>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isDetailsTab}}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:22px">
+        <div style="background:#E6F4EA;border-radius:14px;padding:14px">
+          <div style="display:flex;align-items:center;gap:6px;font-size:15px;font-weight:700;color:#145C30">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 6.2L20.5 10l-6.3 2L12 18.5 9.8 12 3.5 10l6.3-1.8z"></path></svg>
+            Customer Summary
+          </div>
+          <p style="margin:8px 0 10px;font-size:15px;line-height:1.42;color:#1C1C1E">{{sel.summary}}</p>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <sc-for list="{{sel.bullets}}" as="b" hint-placeholder-count="2">
+              <div style="display:flex;gap:8px;font-size:14px;line-height:1.35;color:#1C1C1E">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#145C30" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:2px"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"></path></svg>
+                <span>{{b.text}}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+
+        <div>
+          <h2 style="margin:0 0 6px 4px;font-size:13px;font-weight:500;color:#6B6B70;text-transform:uppercase;letter-spacing:.3px">Contact</h2>
+          <div style="background:#FFFFFF;border-radius:12px;overflow:hidden">
+            <div style="padding:11px 14px;display:flex;justify-content:space-between;gap:12px;font-size:16px"><span style="color:#6B6B70">Name</span><span style="text-align:right">{{sel.name}}</span></div>
+            <div style="padding:6px 8px 6px 14px;display:flex;align-items:center;gap:8px;font-size:16px;border-top:0.5px solid #E0E0E5">
+              <span style="color:#6B6B70;flex:1">Phone</span>
+              <span>{{sel.phone}}</span>
+              <button aria-label="Text customer" onClick="{{textCustomer}}" style="width:36px;height:36px;border-radius:18px;background:#E6F4EA;color:#157F3D;display:flex;align-items:center;justify-content:center">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+              </button>
+              <button aria-label="Call customer" onClick="{{callCustomer}}" style="width:36px;height:36px;border-radius:18px;background:#E6F4EA;color:#157F3D;display:flex;align-items:center;justify-content:center">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"></path></svg>
+              </button>
+            </div>
+            <button onClick="{{assignSel}}" style="width:100%;padding:11px 14px;display:flex;align-items:center;gap:8px;font-size:16px;border-top:0.5px solid #E0E0E5;box-sizing:border-box">
+              <span style="color:#6B6B70;flex:1">Assigned to</span>
+              <span>{{sel.assigneeLabel}}</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#B4B4BA" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <h2 style="margin:0 0 6px 4px;font-size:13px;font-weight:500;color:#6B6B70;text-transform:uppercase;letter-spacing:.3px">Recent Transfers</h2>
+          <div style="background:#FFFFFF;border-radius:12px;overflow:hidden">
+            <sc-if value="{{sel.noTransfers}}" hint-placeholder-val="{{ true }}"><div style="padding:11px 14px;font-size:15px;color:#6B6B70">No recent transfers</div></sc-if>
+            <sc-for list="{{sel.transfers}}" as="x" hint-placeholder-count="0">
+              <div style="padding:11px 14px;display:flex;justify-content:space-between;gap:10px;font-size:15px"><span>{{x.text}}</span><span style="color:#6B6B70;font-size:13px;white-space:nowrap">{{x.date}}</span></div>
+            </sc-for>
+          </div>
+        </div>
+
+        <div>
+          <h2 style="margin:0 0 6px 4px;font-size:13px;font-weight:500;color:#6B6B70;text-transform:uppercase;letter-spacing:.3px">Escalation Log</h2>
+          <div style="background:#FFFFFF;border-radius:12px;overflow:hidden">
+            <sc-if value="{{sel.noEsc}}" hint-placeholder-val="{{ false }}"><div style="padding:11px 14px;font-size:15px;color:#6B6B70">No escalations</div></sc-if>
+            <sc-for list="{{sel.escalations}}" as="x" hint-placeholder-count="1">
+              <div style="padding:11px 14px;display:flex;justify-content:space-between;gap:10px;font-size:15px"><span style="font-weight:500">{{x.text}}</span><span style="color:#6B6B70;font-size:13px;white-space:nowrap">{{x.date}}</span></div>
+            </sc-for>
+          </div>
+        </div>
+
+        <div>
+          <h2 style="margin:0 0 6px 4px;font-size:13px;font-weight:500;color:#6B6B70;text-transform:uppercase;letter-spacing:.3px">Tags</h2>
+          <div style="background:#FFFFFF;border-radius:12px;padding:11px 14px;display:flex;flex-wrap:wrap;gap:6px">
+            <sc-if value="{{sel.noTags}}" hint-placeholder-val="{{ true }}"><span style="font-size:15px;color:#6B6B70">No tags</span></sc-if>
+            <sc-for list="{{sel.tags}}" as="x" hint-placeholder-count="0">
+              <span style="height:26px;padding:0 10px;border-radius:13px;background:#F2F2F7;font-size:13px;font-weight:500;display:flex;align-items:center">{{x.label}}</span>
+            </sc-for>
+          </div>
+        </div>
+
+        <div>
+          <h2 style="margin:0 0 6px 4px;font-size:13px;font-weight:500;color:#6B6B70;text-transform:uppercase;letter-spacing:.3px">Latest Netic Bookings</h2>
+          <div style="background:#FFFFFF;border-radius:12px;overflow:hidden">
+            <sc-if value="{{sel.noBookings}}" hint-placeholder-val="{{ false }}"><div style="padding:11px 14px;font-size:15px;color:#6B6B70">No bookings</div></sc-if>
+            <sc-for list="{{sel.bookings}}" as="x" hint-placeholder-count="1">
+              <div style="padding:11px 14px;display:flex;align-items:center;gap:10px;font-size:15px">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+                <span style="flex:1;font-weight:500">{{x.name}}</span>
+                <span style="color:#6B6B70;font-size:13px">{{x.date}}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+
+        <div>
+          <h2 style="margin:0 0 6px 4px;font-size:13px;font-weight:500;color:#6B6B70;text-transform:uppercase;letter-spacing:.3px">Notes</h2>
+          <div style="background:#FFFFFF;border-radius:12px;overflow:hidden">
+            <sc-if value="{{sel.noNotes}}" hint-placeholder-val="{{ true }}"><div style="padding:11px 14px;font-size:15px;color:#6B6B70">No notes yet</div></sc-if>
+            <sc-for list="{{sel.notes}}" as="n" hint-placeholder-count="0">
+              <div style="padding:11px 14px;border-bottom:0.5px solid #E0E0E5">
+                <div style="font-size:15px;line-height:1.4">{{n.text}}</div>
+                <div style="font-size:12px;color:#6B6B70;margin-top:3px">{{n.by}} · {{n.date}}</div>
+              </div>
+            </sc-for>
+            <button onClick="{{noteSel}}" style="width:100%;padding:11px 14px;display:flex;align-items:center;gap:8px;font-size:16px;color:#157F3D;border-top:0.5px solid #E0E0E5;box-sizing:border-box">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+              Add note
+            </button>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+  </div>
+
+  <div style="flex:none;display:flex;align-items:center;gap:8px;padding:10px 16px 30px;background:rgba(249,249,251,.96);border-top:0.5px solid #D1D1D6">
+    <button onClick="{{assignSel}}" style="height:46px;padding:0 14px;border-radius:23px;background:#E9E9EE;display:flex;align-items:center;gap:6px;font-size:15px;font-weight:600">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M19 8v6M22 11h-6"></path></svg>
+      Assign
+    </button>
+    <button onClick="{{noteSel}}" style="height:46px;padding:0 14px;border-radius:23px;background:#E9E9EE;display:flex;align-items:center;gap:6px;font-size:15px;font-weight:600">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg>
+      Note
+    </button>
+    <button onClick="{{resolveSel}}" style="flex:1;height:46px;border-radius:23px;background:{{resolveBg}};color:#FFFFFF;display:flex;align-items:center;justify-content:center;gap:7px;font-size:16px;font-weight:600">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M8 12l3 3 5-6"></path></svg>
+      {{resolveLabel}}
+    </button>
+  </div>
+</div>
+</sc-if>
+
+<!-- ============ TRANSCRIPT ============ -->
+<sc-if value="{{isTranscript}}" hint-placeholder-val="{{ false }}">
+<div class="push" style="flex:1;min-height:0;display:flex;flex-direction:column;background:#FFFFFF">
+  <div style="padding:calc(env(safe-area-inset-top, 0px) + 6px) 4px 0 4px;height:44px;box-sizing:content-box;display:flex;align-items:center;position:relative">
+    <button onClick="{{backFromTranscript}}" style="position:relative;z-index:1;height:44px;display:flex;align-items:center;padding:0 8px 0 0;color:#157F3D;font-size:17px">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>Back
+    </button>
+    <div style="position:absolute;left:0;right:0;bottom:0;height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center">
+      <div style="font-size:17px;font-weight:600">Transcript</div>
+      <div style="font-size:12px;color:#6B6B70">{{tv.date}}</div>
+    </div>
+  </div>
+  <div style="padding:8px 16px 10px;border-bottom:0.5px solid #E0E0E5">
+    <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;background:#F2F2F7">
+      <button aria-label="{{tv.playAria}}" onClick="{{tv.play}}" style="width:40px;height:40px;flex:none;border-radius:20px;background:#157F3D;color:#FFFFFF;display:flex;align-items:center;justify-content:center">
+        <sc-if value="{{tv.paused}}" hint-placeholder-val="{{ true }}"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"></path></svg></sc-if>
+        <sc-if value="{{tv.playing}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.5" width="4" height="15" rx="1" fill="currentColor"></rect><rect x="14" y="4.5" width="4" height="15" rx="1" fill="currentColor"></rect></svg></sc-if>
+      </button>
+      <span style="font-size:12px;color:#6B6B70;font-variant-numeric:tabular-nums;width:30px;text-align:right">{{tv.posLabel}}</span>
+      <button aria-label="Seek in recording" onClick="{{tv.scrub}}" style="flex:1;min-width:0;height:40px;display:flex;align-items:center">
+        <span style="position:relative;display:block;width:100%;height:4px;border-radius:2px;background:#D9D9DE">
+          <span style="position:absolute;left:0;top:0;bottom:0;width:{{tv.pct}}%;border-radius:2px;background:#157F3D"></span>
+          <span style="position:absolute;top:50%;left:{{tv.pct}}%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:7px;background:#FFFFFF;box-shadow:0 1px 4px rgba(0,0,0,.35)"></span>
+        </span>
+      </button>
+      <span style="font-size:12px;color:#6B6B70;font-variant-numeric:tabular-nums;width:30px">{{tv.durLabel}}</span>
+      <button aria-label="Playback speed" onClick="{{tv.cycleSpeed}}" style="min-width:40px;height:28px;padding:0 6px;border-radius:14px;background:#FFFFFF;font-size:12px;font-weight:700;color:#3A3A3C;text-align:center">{{tv.speedLabel}}</button>
+    </div>
+  </div>
+  <div class="scroll" style="flex:1;min-height:0;padding:14px 16px 40px;display:flex;flex-direction:column;gap:12px">
+    <p style="margin:0 0 4px;text-align:center;font-size:12px;color:#6B6B70">{{tName}} · {{tv.dir}} · Tap a line to jump to it</p>
+    <sc-for list="{{lines}}" as="l" hint-placeholder-count="6">
+      <div style="display:flex;flex-direction:column;align-items:{{l.align}};gap:3px">
+        <span style="font-size:12px;color:#6B6B70;padding:0 4px">{{l.who}} · {{l.t}}</span>
+        <button onClick="{{l.seek}}" style="max-width:82%;padding:9px 13px;border-radius:18px;font-size:15px;line-height:1.38;background:{{l.bg}};color:#111111;box-shadow:{{l.ring}};transition:box-shadow .2s ease">{{l.text}}</button>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</sc-if>
+
+<!-- ============ ANALYTICS ============ -->
+<sc-if value="{{isAnalytics}}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;min-height:0;display:flex;flex-direction:column">
+  <div style="padding:94px 16px 14px">
+    <h1 style="margin:0;font-size:34px;font-weight:700">Analytics</h1>
+  </div>
+  <div class="scroll" style="flex:1;min-height:0;padding:0 16px 20px">
+    <div style="background:#FFFFFF;border-radius:12px;overflow:hidden">
+      <sc-for list="{{analyticsRows}}" as="a" hint-placeholder-count="3">
+        <button onClick="{{a.pick}}" style="width:100%;display:flex;align-items:center;gap:12px;padding:12px 14px;box-sizing:border-box;border-top:{{a.sep}}">
+          <span style="width:34px;height:34px;border-radius:9px;background:{{a.iconBg}};color:#FFFFFF;display:flex;align-items:center;justify-content:center;flex:none">
+            <sc-if value="{{a.isIn}}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 2v6h6M22 2l-6 6"></path><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"></path></svg></sc-if>
+            <sc-if value="{{a.isOut}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 8V2h-6M16 8l6-6"></path><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"></path></svg></sc-if>
+            <sc-if value="{{a.isOps}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg></sc-if>
+          </span>
+          <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+            <span style="font-size:16px;font-weight:500">{{a.label}}</span>
+            <span style="font-size:13px;color:#6B6B70">{{a.sub}}</span>
+          </span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#B4B4BA" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg>
+        </button>
+      </sc-for>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+<!-- ============ MORE ============ -->
+<sc-if value="{{isMore}}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;min-height:0;display:flex;flex-direction:column">
+  <div style="padding:94px 16px 14px">
+    <h1 style="margin:0;font-size:34px;font-weight:700">More</h1>
+  </div>
+  <div class="scroll" style="flex:1;min-height:0;padding:0 16px 20px;display:flex;flex-direction:column;gap:24px">
+    <div style="background:#FFFFFF;border-radius:12px;overflow:hidden">
+      <sc-for list="{{moreRows}}" as="m" hint-placeholder-count="3">
+        <button onClick="{{m.pick}}" style="width:100%;display:flex;align-items:center;gap:12px;padding:12px 14px;box-sizing:border-box;border-top:{{m.sep}}">
+          <span style="width:30px;height:30px;border-radius:8px;background:{{m.iconBg}};color:#FFFFFF;display:flex;align-items:center;justify-content:center;flex:none">
+            <sc-if value="{{m.isHandled}}" hint-placeholder-val="{{ true }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12l3 3 5-6"></path></svg></sc-if>
+            <sc-if value="{{m.isCampaign}}" hint-placeholder-val="{{ false }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-5v12L3 14v-3z"></path><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"></path></svg></sc-if>
+            <sc-if value="{{m.isAudit}}" hint-placeholder-val="{{ false }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 6h10M11 12h10M11 18h10M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"></path></svg></sc-if>
+          </span>
+          <span style="flex:1;font-size:16px">{{m.label}}</span>
+          <sc-if value="{{m.hasCount}}" hint-placeholder-val="{{ false }}"><span style="font-size:15px;color:#6B6B70">{{m.count}}</span></sc-if>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#B4B4BA" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg>
+        </button>
+      </sc-for>
+    </div>
+    <div style="background:#FFFFFF;border-radius:12px;overflow:hidden">
+      <button onClick="{{openTenant}}" style="width:100%;display:flex;align-items:center;gap:12px;padding:12px 14px;box-sizing:border-box">
+        <span style="width:30px;height:30px;border-radius:8px;background:#111111;color:#FFFFFF;display:flex;align-items:center;justify-content:center;flex:none">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"></rect><path d="M10 21v-3h4v3M9 7h.01M15 7h.01M12 7h.01M9 11h.01M15 11h.01M12 11h.01"></path></svg>
+        </span>
+        <span style="flex:1;font-size:16px">Tenant</span>
+        <span style="font-size:15px;color:#6B6B70">{{tenantLabel}}</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#B4B4BA" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg>
+      </button>
+    </div>
+    <div style="background:#FFFFFF;border-radius:12px;overflow:hidden">
+      <div style="display:flex;align-items:center;gap:12px;padding:12px 14px">
+        <span style="width:44px;height:44px;border-radius:22px;background:#DCEFE2;color:#145C30;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none">NA</span>
+        <span style="display:flex;flex-direction:column;gap:2px">
+          <span style="font-size:16px;font-weight:600">Netic Admin</span>
+          <span style="font-size:14px;color:#6B6B70">netic@netic.ai</span>
+        </span>
+      </div>
+      <button onClick="{{signOut}}" style="width:100%;padding:13px 14px;font-size:16px;color:#D70015;border-top:0.5px solid #E0E0E5;box-sizing:border-box">Sign Out</button>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+<!-- ============ TAB BAR ============ -->
+<sc-if value="{{showTabBar}}" hint-placeholder-val="{{ true }}">
+  <nav aria-label="Hub sections" style="flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:4px 4px max(6px, env(safe-area-inset-bottom, 0px));background:rgba(249,249,251,.96);border-top:0.5px solid #D1D1D6">
+    <sc-for list="{{tabs}}" as="t" hint-placeholder-count="5">
+      <button onClick="{{t.pick}}" aria-current="{{t.current}}" style="height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:{{t.color}};font-size:10px;font-weight:600;text-align:center">
+        <span style="position:relative;display:flex">
+          <sc-if value="{{t.isFlag}}" hint-placeholder-val="{{ false }}"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><path d="M4 22v-7"></path></svg></sc-if>
+          <sc-if value="{{t.isXfer}}" hint-placeholder-val="{{ false }}"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3L4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4"></path></svg></sc-if>
+          <sc-if value="{{t.isAll}}" hint-placeholder-val="{{ false }}"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path><path d="M2 12l10 5 10-5"></path></svg></sc-if>
+          <sc-if value="{{t.isStats}}" hint-placeholder-val="{{ false }}"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.2 15.9A10 10 0 1 1 8 2.8"></path><path d="M22 12A10 10 0 0 0 12 2v10z"></path></svg></sc-if>
+          <sc-if value="{{t.isMore}}" hint-placeholder-val="{{ false }}"><svg width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2" fill="currentColor"></circle><circle cx="12" cy="12" r="2" fill="currentColor"></circle><circle cx="19" cy="12" r="2" fill="currentColor"></circle></svg></sc-if>
+          <sc-if value="{{t.hasBadge}}" hint-placeholder-val="{{ false }}">
+            <span style="position:absolute;top:-5px;left:15px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#D70015;color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;box-sizing:border-box">{{t.badge}}</span>
+          </sc-if>
+        </span>
+        <span>{{t.label}}</span>
+      </button>
+    </sc-for>
+  </nav>
+</sc-if>
+
+<!-- ============ TOAST ============ -->
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}">
+  <div class="toast" role="status" style="position:absolute;left:12px;right:12px;bottom:{{toastBottom}}px;z-index:30;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 14px;border-radius:16px;background:rgba(28,28,30,.95);color:#FFFFFF;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.25)">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7EE0A0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="10"></circle><path d="M8 12l3 3 5-6"></path></svg>
+    <span class="ell" style="flex:1;min-width:0">{{toastText}}</span>
+    <sc-if value="{{toastHasUndo}}" hint-placeholder-val="{{ false }}">
+      <button onClick="{{undo}}" style="height:34px;padding:0 10px;border-radius:10px;color:#7EE0A0;font-weight:700">Undo</button>
+    </sc-if>
+  </div>
+</sc-if>
+
+<!-- ============ SHEETS ============ -->
+<sc-if value="{{hasSheet}}" hint-placeholder-val="{{ false }}">
+  <div class="fade" style="position:absolute;inset:0;z-index:20;background:rgba(0,0,0,.35);display:flex;flex-direction:column;justify-content:flex-end">
+    <button aria-label="Close" onClick="{{closeSheet}}" style="flex:1;width:100%;cursor:default"></button>
+    <div class="sheet" role="dialog" aria-label="{{sheetTitle}}" style="background:#F2F2F7;border-radius:16px 16px 0 0;padding:6px 16px 36px">
+      <div style="width:36px;height:5px;border-radius:3px;background:#C7C7CC;margin:0 auto 6px"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;height:44px;margin-bottom:6px">
+        <button onClick="{{closeSheet}}" style="height:44px;font-size:17px;color:#157F3D;min-width:64px">Cancel</button>
+        <span style="font-size:17px;font-weight:600">{{sheetTitle}}</span>
+        <sc-if value="{{isNoteSheet}}" hint-placeholder-val="{{ false }}">
+          <button onClick="{{saveNote}}" style="height:44px;font-size:17px;font-weight:600;color:{{saveColor}};min-width:64px;text-align:right">Save</button>
+        </sc-if>
+        <sc-if value="{{isOptionSheet}}" hint-placeholder-val="{{ true }}"><span style="min-width:64px"></span></sc-if>
+      </div>
+      <sc-if value="{{isOptionSheet}}" hint-placeholder-val="{{ true }}">
+        <div style="background:#FFFFFF;border-radius:12px;overflow:hidden">
+          <sc-for list="{{sheetOptions}}" as="o" hint-placeholder-count="4">
+            <button onClick="{{o.pick}}" style="width:100%;display:flex;align-items:center;gap:10px;padding:13px 14px;font-size:17px;box-sizing:border-box;border-top:{{o.sep}};color:{{o.fg}}">
+              <span style="flex:1">{{o.label}}</span>
+              <sc-if value="{{o.checked}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#157F3D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="Selected" role="img"><path d="M20 6L9 17l-5-5"></path></svg></sc-if>
+            </button>
+          </sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{isNoteSheet}}" hint-placeholder-val="{{ false }}">
+        <label style="display:block">
+          <span style="display:block;font-size:13px;color:#6B6B70;margin:0 0 6px 4px">Note for {{sheetForName}}</span>
+          <textarea value="{{noteDraft}}" onChange="{{onNoteDraft}}" rows="5" placeholder="e.g. Called back, left voicemail" style="width:100%;box-sizing:border-box;border:0;border-radius:12px;padding:12px 14px;font-size:16px;line-height:1.4;resize:none;background:#FFFFFF;color:#111111;outline:none"></textarea>
+        </label>
+      </sc-if>
+    </div>
+  </div>
+</sc-if>
+
+
+</div>
+</template>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script>/* Tiny renderer: turns the prototype's template + Component class into a React app. */
+(function () {
+  var R = React;
+  var EVENTS = ['onClick','onChange','onInput','onPointerDown','onPointerMove','onPointerUp','onPointerCancel',
+    'onPointerEnter','onPointerLeave','onKeyDown','onKeyUp','onFocus','onBlur','onSubmit','onScroll',
+    'onMouseDown','onMouseUp','onMouseEnter','onMouseLeave','onDoubleClick','onTouchStart','onTouchMove',
+    'onTouchEnd','onAnimationEnd','onTransitionEnd'];
+  var EV = {}; EVENTS.forEach(function (e) { EV[e.toLowerCase()] = e; });
+  var ATTR = { 'class': 'className', 'for': 'htmlFor', tabindex: 'tabIndex', readonly: 'readOnly',
+    maxlength: 'maxLength', autocomplete: 'autoComplete', autofocus: 'autoFocus', inputmode: 'inputMode',
+    enterkeyhint: 'enterKeyHint', spellcheck: 'spellCheck', viewbox: 'viewBox' };
+  var BOOL = { disabled: 1, checked: 1, hidden: 1, readOnly: 1, autoFocus: 1, open: 1, selected: 1, multiple: 1 };
+  var camel = function (s) { return s.replace(/-([a-z])/g, function (_, c) { return c.toUpperCase(); }); };
+  var WHOLE = /^\s*\{\{([^}]*)\}\}\s*$/, HOLES = /\{\{([^}]*)\}\}/g;
+
+  function look(p, sc) {
+    p = p.trim();
+    if (p === 'true') return true; if (p === 'false') return false; if (p === 'null') return null;
+    if (/^-?\d+(\.\d+)?$/.test(p)) return +p;
+    if (/^(['"]).*\1$/.test(p)) return p.slice(1, -1);
+    var v = sc, ks = p.split('.');
+    for (var i = 0; i < ks.length; i++) { if (v == null) return undefined; v = v[ks[i]]; }
+    return v;
+  }
+  function interp(s, sc) {
+    var m = WHOLE.exec(s); if (m) return look(m[1], sc);
+    return s.replace(HOLES, function (_, p) { var v = look(p, sc); return v == null ? '' : String(v); });
+  }
+  function styleObj(s) {
+    var o = {};
+    String(s).split(';').forEach(function (d) {
+      var i = d.indexOf(':'); if (i < 0) return;
+      var k = d.slice(0, i).trim(), v = d.slice(i + 1).trim(); if (!k) return;
+      o[k.indexOf('--') === 0 ? k : camel(k)] = v;
+    });
+    return o;
+  }
+
+  function compile(node) {
+    var out = [];
+    node.childNodes.forEach(function (n) {
+      if (n.nodeType === 3) {
+        var t = n.nodeValue;
+        if (!t.trim()) { if (t.indexOf('\n') < 0) out.push({ k: 'txt', v: ' ' }); return; }
+        out.push({ k: 'txt', v: t.replace(/\s+/g, ' ') });
+      } else if (n.nodeType === 1) {
+        var tag = n.localName;
+        if (tag === 'sc-if') out.push({ k: 'if', v: n.getAttribute('value'), c: compile(n) });
+        else if (tag === 'sc-for') out.push({ k: 'for', v: n.getAttribute('list'), as: n.getAttribute('as'), c: compile(n) });
+        else {
+          var at = [];
+          for (var i = 0; i < n.attributes.length; i++) {
+            var a = n.attributes[i];
+            if (a.name.indexOf('hint-') === 0) continue;
+            at.push([a.name, a.value]);
+          }
+          out.push({ k: 'el', tag: tag, at: at, c: tag === 'textarea' ? [] : compile(n.content || n) });
+        }
+      }
+    });
+    return out;
+  }
+
+  function build(list, sc) {
+    var kids = [];
+    list.forEach(function (n, idx) {
+      if (n.k === 'txt') kids.push(interp(n.v, sc));
+      else if (n.k === 'if') { if (interp(n.v, sc)) kids.push(R.createElement(R.Fragment, { key: 'i' + idx }, build(n.c, sc))); else kids.push(null); }
+      else if (n.k === 'for') {
+        var arr = interp(n.v, sc) || [];
+        kids.push(R.createElement(R.Fragment, { key: 'f' + idx }, arr.map(function (item, j) {
+          var s2 = Object.create(sc); s2[n.as] = item;
+          return R.createElement(R.Fragment, { key: (item && item.id) || j }, build(n.c, s2));
+        })));
+      } else {
+        var props = { key: 'e' + idx };
+        n.at.forEach(function (a) {
+          var name = a[0], lname = name.toLowerCase(), val = interp(a[1], sc);
+          if (EV[lname]) { if (typeof val === 'function') props[EV[lname]] = val; return; }
+          if (lname === 'style') { props.style = styleObj(val); return; }
+          var key = ATTR[lname] || (name.indexOf('-') > 0 && !/^(aria|data)-/.test(name) ? camel(name) : name);
+          if (BOOL[key] && val === '') val = true;
+          props[key] = val;
+        });
+        kids.push(R.createElement(n.tag, props, n.c.length ? build(n.c, sc) : undefined));
+      }
+    });
+    return kids;
+  }
+
+  var tree = compile(document.getElementById('tpl').content);
+  window.DCLogic = class extends R.Component {
+    render() { return R.createElement(R.Fragment, null, build(tree, this.renderVals())); }
+  };
+  window.__mount = function (C) {
+    ReactDOM.createRoot(document.getElementById('app')).render(R.createElement(C, {}));
+  };
+})();
+</script>
+<script>
+class Component extends DCLogic {
+  constructor(...args) {
+    super(...args);
+    this._t0 = Date.now();
+    this.state = Object.assign({}, this.state || {}, {
+      tab: 'flagged', queue: 'flagged', screen: 'list', channel: 'calls',
+      query: '', filter: '', tenant: '', today: false,
+      selected: '', detailTab: 'activity', expanded: {}, read: {},
+      resolved: {}, assigned: {}, notes: {},
+      sheet: '', sheetFor: '', noteDraft: '', toast: null,
+      audio: { callId: '', playing: false, pos: 0, speed: 1 },
+      swipe: { id: '', dx: 0, dragging: false }, tCall: ''
+    });
+  }
+
+  componentDidMount() { this._iv = setInterval(() => this.tick(), 250); }
+  componentWillUnmount() { clearInterval(this._iv); clearTimeout(this._tt); }
+
+  tick() {
+    const s = this.state;
+    const a = s.audio;
+    if (a.playing) {
+      const c = this.findCall(a.callId);
+      const dur = c ? c.secs : 0;
+      const pos = a.pos + 0.25 * a.speed;
+      this.setState({ audio: pos >= dur ? { callId: a.callId, playing: false, pos: dur, speed: a.speed } : { callId: a.callId, playing: true, pos: pos, speed: a.speed } });
+      return;
+    }
+    if (s.screen === 'detail') {
+      const it = this.item(s.selected);
+      if (it && it.calls.some((c) => c.live)) this.forceUpdate();
+    }
+  }
+
+  data() {
+    if (this._data) return this._data;
+    const greet = 'Thanks for calling! This is Netic, the virtual assistant. How can I help you today?';
+    this._data = [
+      { id: 'r1', time: '10:02 AM', name: '(615) 653-2073', phone: '(615) 653-2073', tenant: 'A', tag: '', icon: 'call', queues: ['flagged'],
+        summary: 'Caller wants a quote to replace a leaking water heater and asked for a callback this afternoon.',
+        bullets: ['Asked for a water heater replacement quote on November 26th'],
+        escalations: [{ text: 'Flagged by Netic AI (call)', date: '11/26/26 10:03 AM' }], transfers: [], tags: ['Water heater'], bookings: [], notes: [],
+        calls: [{ id: 'r1a', date: 'Nov 26, 10:02 AM', status: 'Callback Requested', dir: 'Inbound call', secs: 108,
+          summary: 'Call the customer back this afternoon with a quote to replace a leaking 50-gallon gas water heater. No appointment was booked.',
+          caller: 'Hi, my water heater is leaking from the bottom and I need a quote to replace it. Can someone call me back this afternoon?' }] },
+      { id: 'r2', time: '10:02 AM', name: 'Matt Arthurs', phone: '(615) 555-0142', tenant: 'H', tag: 'Live', icon: 'call', queues: ['flagged'],
+        summary: 'Customer is on a live call about a furnace that will not ignite.',
+        bullets: ['Live call started at 10:02 AM'],
+        escalations: [{ text: 'Flagged by Netic AI (live call)', date: '11/26/26 10:02 AM' }], transfers: [], tags: [], bookings: [], notes: [],
+        calls: [{ id: 'r2a', date: 'Nov 26, 10:02 AM', status: 'Live', live: true, liveStart: 47, dir: 'Inbound call',
+          summary: 'Call in progress. Netic AI is collecting details about a furnace that will not ignite.' }] },
+      { id: 'r3', time: '10:02 AM', name: '(774) 518-6826', phone: '(774) 518-6826', tenant: 'A', tag: '', icon: 'call', queues: ['flagged'],
+        summary: 'Caller asked about AC repair but hung up before sharing a service address.',
+        bullets: ['Asked about AC repair on November 26th'],
+        escalations: [{ text: 'Flagged by Netic AI (call)', date: '11/26/26 10:03 AM' }], transfers: [], tags: [], bookings: [], notes: [],
+        calls: [{ id: 'r3a', date: 'Nov 26, 10:02 AM', status: 'Incomplete', dir: 'Inbound call', secs: 41,
+          summary: 'Call the customer back to finish booking an AC repair. The caller hung up before giving a service address.',
+          caller: 'Hey, my AC is blowing warm air. Do you have anyone available today?' }] },
+      { id: 'r4', time: '10:01 AM', name: 'CARROLL & AMY SPARWASSER', short: 'Carroll & Amy Sparwasser', phone: '(410) 370-0438', tenant: 'B', tag: 'Booked', icon: 'call', queues: ['flagged'],
+        summary: 'Customer scheduled a heating tune-up for November 25th and previously inquired about payment coverage for the fall maintenance visit.',
+        bullets: ['Scheduled heating tune-up for November 25th', 'Asked about payment and fall visit on November 17th'],
+        escalations: [{ text: 'Flagged by Netic AI (call)', date: '11/17/26 8:03 AM' }], transfers: [], tags: [], bookings: [{ name: 'Heating Tune-up', date: 'Nov 25' }], notes: [],
+        calls: [
+          { id: 'r4a', date: 'Nov 25, 9:58 AM', status: 'No Response', dir: 'Inbound call', secs: 153,
+            summary: 'No action needed: The heating tune-up for one system was successfully scheduled and confirmed.',
+            transcript: [
+              { ai: true, t: 0, text: greet },
+              { ai: false, t: 8, text: 'Hi, this is Amy Sparwasser. We have a heating tune-up on the calendar and I wanted to make sure it is still on.' },
+              { ai: true, t: 21, text: 'Thanks, Amy. I can help with that. Can you confirm the service address is the one we have on file?' },
+              { ai: false, t: 31, text: 'Yes, same address.' },
+              { ai: true, t: 38, text: 'Perfect. I see a heating tune-up for one system on Tuesday, November 25th.' },
+              { ai: false, t: 52, text: 'Great. It is just the one furnace, so that is right.' },
+              { ai: true, t: 63, text: 'Yes, it is booked for one system. Is there anything you would like the technician to know?' },
+              { ai: false, t: 79, text: 'No, that is everything.' },
+              { ai: true, t: 86, text: 'You are all set. The technician will text you when they are on the way. Have a great day!' }
+            ] },
+          { id: 'r4b', date: 'Nov 17, 8:01 AM', status: 'Not Lead', dir: 'Inbound call', secs: 96,
+            summary: 'Have the billing team contact Harold to confirm whether his previous payment covers the fall maintenance visit and whether any additional payment is required.',
+            caller: 'Hi, this is Harold. I paid for a maintenance plan earlier this year. Does that cover the fall visit, or do I owe anything?' }
+        ] },
+      { id: 'r5', time: '10:01 AM', name: 'John Ey', phone: '(615) 555-0178', tenant: 'B', tag: 'Billing Inquiry', icon: 'call', queues: ['flagged'],
+        summary: 'Customer has a question about the after-hours fee on a recent drain cleaning invoice.',
+        bullets: ['Asked about the November 12th drain cleaning invoice'],
+        escalations: [{ text: 'Flagged by Netic AI (call)', date: '11/26/26 10:02 AM' }], transfers: [], tags: ['Billing'], bookings: [], notes: [],
+        calls: [{ id: 'r5a', date: 'Nov 26, 10:01 AM', status: 'Needs Follow-up', dir: 'Inbound call', secs: 95,
+          summary: 'Have the billing team confirm whether the invoice for the November 12th drain cleaning should include the after-hours fee.',
+          caller: 'I got my invoice for the drain cleaning and there is an after-hours fee on it, but the tech came at 3 PM.' }] },
+      { id: 'r6', time: '10:00 AM', name: 'Soledad Sierra', phone: '(615) 555-0193', tenant: 'T', tag: 'Live', icon: 'call', queues: ['flagged'],
+        summary: 'Customer is on a live call asking about duct cleaning availability.',
+        bullets: ['Live call started at 10:00 AM'],
+        escalations: [{ text: 'Flagged by Netic AI (live call)', date: '11/26/26 10:00 AM' }], transfers: [], tags: [], bookings: [], notes: [],
+        calls: [{ id: 'r6a', date: 'Nov 26, 10:00 AM', status: 'Live', live: true, liveStart: 112, dir: 'Inbound call',
+          summary: 'Call in progress. Caller is asking about availability for a duct cleaning this week.' }] },
+      { id: 'r7', time: '10:00 AM', name: 'Robbie Ringer', phone: '(615) 555-0127', tenant: 'A', tag: 'Billing Inquiry', icon: 'call', queues: ['flagged'],
+        summary: 'Customer believes they were charged twice for a maintenance plan renewal.',
+        bullets: ['Reported a duplicate charge on November 26th'],
+        escalations: [{ text: 'Flagged by Netic AI (call)', date: '11/26/26 10:01 AM' }], transfers: [], tags: ['Billing'], bookings: [], notes: [],
+        calls: [{ id: 'r7a', date: 'Nov 26, 10:00 AM', status: 'Needs Follow-up', dir: 'Inbound call', secs: 87,
+          summary: 'Have the billing team call Robbie about a possible duplicate charge for the October maintenance plan renewal.',
+          caller: 'I think I was charged twice for my maintenance plan renewal last month.' }] },
+      { id: 'r8', time: '10:00 AM', name: 'ROBERT REDDEN', short: 'Robert Redden', phone: '(615) 555-0110', tenant: 'A', tag: 'Live', icon: 'transfer', queues: ['flagged', 'transferred'],
+        summary: 'Customer reported a gas smell and was transferred live to the on-call technician.',
+        bullets: ['Reported a gas smell on November 26th'],
+        escalations: [{ text: 'Flagged by Netic AI (transfer)', date: '11/26/26 10:00 AM' }], transfers: [{ text: 'Transferred to on-call technician', date: '10:00 AM' }], tags: ['Emergency'], bookings: [], notes: [],
+        calls: [{ id: 'r8a', date: 'Nov 26, 10:00 AM', status: 'Live', live: true, liveStart: 165, dir: 'Inbound call',
+          summary: 'Live transfer to the on-call technician for a reported gas smell. Netic AI advised the customer to leave the home.' }] },
+      { id: 'r9', time: '9:41 AM', name: '(512) 555-0199', phone: '(512) 555-0199', tenant: 'T', tag: '', icon: 'transfer', queues: ['transferred'],
+        summary: 'Customer was transferred to dispatch to move a plumbing repair.',
+        bullets: ['Asked to reschedule a plumbing repair on November 26th'],
+        escalations: [], transfers: [{ text: 'Transferred to Dispatch', date: '9:43 AM' }], tags: [], bookings: [{ name: 'Plumbing Repair', date: 'Nov 28' }], notes: [],
+        calls: [{ id: 'r9a', date: 'Nov 26, 9:41 AM', status: 'Transferred', dir: 'Inbound call', secs: 212,
+          summary: 'Customer was transferred to dispatch to move Thursday’s plumbing repair to Friday morning. Confirm the new time was saved.',
+          caller: 'I need to move my plumbing appointment from Thursday to Friday morning if possible.' }] },
+      { id: 'r10', time: '9:52 AM', name: '(303) 555-0118', phone: '(303) 555-0118', tenant: 'B', tag: 'Booked', icon: 'call', queues: ['handled'],
+        summary: 'Customer booked an AC maintenance visit for December 2nd.',
+        bullets: ['Booked AC maintenance on November 26th'],
+        escalations: [], transfers: [], tags: [], bookings: [{ name: 'AC Maintenance', date: 'Dec 2' }], notes: [],
+        calls: [{ id: 'r10a', date: 'Nov 26, 9:52 AM', status: 'Booked', dir: 'Inbound call', secs: 134,
+          summary: 'No action needed: An AC maintenance visit was booked for December 2nd.',
+          caller: 'I would like to get my AC checked before next summer. Is early December open?' }] },
+      { id: 'r11', time: '9:47 AM', name: '(720) 555-0163', phone: '(720) 555-0163', tenant: 'H', tag: 'Booked', icon: 'call', queues: ['handled'],
+        summary: 'Customer booked a water softener install estimate for November 30th.',
+        bullets: ['Booked a water softener estimate on November 26th'],
+        escalations: [], transfers: [], tags: [], bookings: [{ name: 'Water Softener Estimate', date: 'Nov 30' }], notes: [],
+        calls: [{ id: 'r11a', date: 'Nov 26, 9:47 AM', status: 'Booked', dir: 'Inbound call', secs: 118,
+          summary: 'No action needed: A water softener install estimate was booked for November 30th.',
+          caller: 'We are thinking about a water softener. Can someone come out and give us an estimate?' }] }
+    ];
+    this._greet = greet;
+    return this._data;
+  }
+
+  item(id) { return this.data().find((x) => x.id === id); }
+  findCall(id) { const d = this.data(); for (let i = 0; i < d.length; i++) { for (let j = 0; j < d[i].calls.length; j++) { if (d[i].calls[j].id === id) return d[i].calls[j]; } } return null; }
+  ownerOf(callId) { return this.data().find((x) => x.calls.some((c) => c.id === callId)); }
+  fmt(sec) { sec = Math.max(0, Math.floor(sec)); return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); }
+  shortName(it) { return it ? (it.short || it.name) : ''; }
+  tagOf(it) { return this.state.resolved[it.id] ? 'Resolved' : it.tag; }
+  tagColors(t) { const m = { 'Live': ['#FFEDE3', '#A8380B'], 'Booked': ['#E3F3E8', '#17693A'], 'Billing Inquiry': ['#FFF2D4', '#7F4D00'], 'Resolved': ['#ECEEF0', '#454B52'] }; return m[t] || ['#ECEEF0', '#454B52']; }
+  statusColors(t) { if (t === 'Live') return ['#FFEDE3', '#A8380B']; if (t === 'Booked') return ['#E3F3E8', '#17693A']; return ['#E8EEFF', '#2A48B0']; }
+  team() { return [{ id: '', label: 'Unassigned', initials: '' }, { id: 'me', label: 'Netic Admin (you)', initials: 'NA' }, { id: 'billing', label: 'Billing team', initials: 'BT' }, { id: 'dispatch', label: 'Dispatch team', initials: 'DT' }, { id: 'csr', label: 'Customer service', initials: 'CS' }]; }
+  teamOf(id) { return this.team().find((t) => t.id === id) || this.team()[0]; }
+  noSwipe() { return { id: '', dx: 0, dragging: false }; }
+  stoppedAudio() { const a = this.state.audio; return { callId: a.callId, playing: false, pos: a.pos, speed: a.speed }; }
+  toastPatch(text, undo) {
+    clearTimeout(this._tt);
+    this._tt = setTimeout(() => this.setState({ toast: null }), 6500);
+    return { toast: { text: text, undo: undo || null } };
+  }
+  say(text) { this.setState(this.toastPatch(text, null)); }
+
+  genTranscript(c) {
+    this.data();
+    const n = c.secs || 60;
+    return [
+      { ai: true, t: 0, text: this._greet },
+      { ai: false, t: 7, text: c.caller || 'Hi, I have a question about my service.' },
+      { ai: true, t: Math.round(n * 0.35), text: 'Thanks for explaining. Let me pull up your account.' },
+      { ai: true, t: Math.round(n * 0.6), text: 'I have noted the details, and someone from the team will follow up with you shortly.' },
+      { ai: false, t: Math.round(n * 0.85), text: 'Okay, thank you.' }
+    ];
+  }
+
+  setTab(id) {
+    const base = { tab: id, swipe: this.noSwipe(), sheet: '' };
+    if (id === 'analytics' || id === 'more') this.setState(Object.assign(base, { screen: id }));
+    else this.setState(Object.assign(base, { screen: 'list', queue: id, filter: '', query: '' }));
+  }
+  open(id) {
+    const read = Object.assign({}, this.state.read); read[id] = true;
+    this.setState({ screen: 'detail', selected: id, detailTab: 'activity', read: read, swipe: this.noSwipe(), audio: { callId: '', playing: false, pos: 0, speed: 1 } });
+  }
+  resolve(id, fromDetail) {
+    const s = this.state; const it = this.item(id);
+    const resolved = Object.assign({}, s.resolved); const was = !!resolved[id];
+    if (was) delete resolved[id]; else resolved[id] = true;
+    const patch = Object.assign({ resolved: resolved, swipe: this.noSwipe() }, this.toastPatch((was ? 'Reopened ' : 'Resolved ') + this.shortName(it), was ? null : { type: 'resolve', id: id }));
+    if (fromDetail && !was && s.queue !== 'all') { patch.screen = 'list'; patch.audio = this.stoppedAudio(); }
+    this.setState(patch);
+  }
+  undo() {
+    const s = this.state; const t = s.toast; if (!t || !t.undo) return;
+    const patch = { toast: null };
+    if (t.undo.type === 'resolve') { const r = Object.assign({}, s.resolved); delete r[t.undo.id]; patch.resolved = r; }
+    if (t.undo.type === 'assign') { const a = Object.assign({}, s.assigned); a[t.undo.id] = t.undo.prev; patch.assigned = a; }
+    clearTimeout(this._tt);
+    this.setState(patch);
+  }
+  openSheet(kind, id) { clearTimeout(this._tt); this.setState({ sheet: kind, sheetFor: id || '', noteDraft: '', swipe: this.noSwipe(), toast: null }); }
+  assignTo(id, teamId) {
+    const s = this.state; const prev = s.assigned[id] || '';
+    const assigned = Object.assign({}, s.assigned); assigned[id] = teamId;
+    const msg = teamId === 'me' ? 'Assigned to you' : teamId ? 'Assigned to ' + this.teamOf(teamId).label : 'Unassigned';
+    this.setState(Object.assign({ assigned: assigned, sheet: '' }, this.toastPatch(msg, { type: 'assign', id: id, prev: prev })));
+  }
+  saveNote() {
+    const s = this.state; const txt = s.noteDraft.trim(); if (!txt) return;
+    const notes = Object.assign({}, s.notes);
+    notes[s.sheetFor] = (notes[s.sheetFor] || []).concat([{ text: txt, by: 'Netic Admin', date: 'Nov 26, 10:06 AM' }]);
+    this.setState(Object.assign({ notes: notes, sheet: '', noteDraft: '' }, this.toastPatch('Note added', null)));
+  }
+  togglePlay(c) {
+    const a = this.state.audio;
+    if (a.callId === c.id) { let pos = a.pos; if (!a.playing && pos >= c.secs) pos = 0; this.setState({ audio: { callId: c.id, playing: !a.playing, pos: pos, speed: a.speed } }); }
+    else this.setState({ audio: { callId: c.id, playing: true, pos: 0, speed: 1 } });
+  }
+  seekTo(c, pos) { const a = this.state.audio; const cur = a.callId === c.id; this.setState({ audio: { callId: c.id, playing: cur ? a.playing : false, pos: Math.max(0, Math.min(c.secs, pos)), speed: cur ? a.speed : 1 } }); }
+  scrub(ev, c) {
+    const r = ev.currentTarget.getBoundingClientRect();
+    const x = ev.clientX || r.left;
+    const ratio = r.width ? Math.max(0, Math.min(1, (x - r.left) / r.width)) : 0;
+    this.seekTo(c, ratio * c.secs);
+  }
+  cycleSpeed(c) {
+    const a = this.state.audio; const cur = a.callId === c.id; const sp = cur ? a.speed : 1;
+    const next = sp === 1 ? 1.5 : sp === 1.5 ? 2 : 1;
+    this.setState({ audio: { callId: c.id, playing: cur ? a.playing : false, pos: cur ? a.pos : 0, speed: next } });
+  }
+
+  // iOS swipe: drag left to reveal Assign + Resolve
+  onDown(e, id) { const sw = this.state.swipe; this._drag = { id: id, x0: e.clientX, y0: e.clientY, base: sw.id === id ? sw.dx : 0, moved: false }; }
+  onMove(e, id) {
+    const d = this._drag; if (!d || d.id !== id) return;
+    const dx = e.clientX - d.x0;
+    if (!d.moved) {
+      if (Math.abs(dx) < 8) return;
+      if (Math.abs(e.clientY - d.y0) > Math.abs(dx)) { this._drag = null; return; }
+      d.moved = true;
+      try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+    }
+    this.setState({ swipe: { id: id, dx: Math.max(-170, Math.min(0, d.base + dx)), dragging: true } });
+  }
+  onUp(e, id) {
+    const d = this._drag; this._drag = null;
+    if (!d || !d.moved) return;
+    this._suppress = Date.now();
+    const cur = this.state.swipe.dx;
+    this.setState({ swipe: { id: id, dx: cur < -60 ? -150 : 0, dragging: false } });
+  }
+  onRowClick(id) {
+    if (this._suppress && Date.now() - this._suppress < 350) return;
+    if (this.state.swipe.dx !== 0) { this.setState({ swipe: this.noSwipe() }); return; }
+    this.open(id);
+  }
+
+  callView(c, i, forceOpen) {
+    const s = this.state; const a = s.audio;
+    const exp = forceOpen ? true : (s.expanded[c.id] !== undefined ? s.expanded[c.id] : i === 0);
+    const cur = a.callId === c.id;
+    const pos = cur ? a.pos : 0;
+    const playing = cur && a.playing;
+    const col = this.statusColors(c.status);
+    const live = !!c.live;
+    const elapsed = live ? (c.liveStart || 0) + (Date.now() - this._t0) / 1000 : 0;
+    return {
+      id: c.id, date: c.date, status: c.status, dir: c.dir, summary: c.summary, stBg: col[0], stFg: col[1],
+      expandedStr: exp ? 'true' : 'false', rot: exp ? 90 : 0,
+      showPlayer: exp && !live, showLive: exp && live, isLive: live,
+      playing: playing, paused: !playing, playAria: playing ? 'Pause recording' : 'Play recording',
+      posLabel: this.fmt(pos), durLabel: this.fmt(c.secs || 0), pct: c.secs ? Math.min(100, pos / c.secs * 100).toFixed(1) : '0',
+      speedLabel: (cur ? a.speed : 1) + '×', liveLabel: this.fmt(elapsed),
+      toggle: () => { const e = Object.assign({}, this.state.expanded); e[c.id] = !exp; this.setState({ expanded: e }); },
+      play: () => this.togglePlay(c), scrub: (ev) => this.scrub(ev, c), cycleSpeed: () => this.cycleSpeed(c),
+      openTranscript: () => this.setState({ screen: 'transcript', tCall: c.id }),
+      listen: () => this.say('Listen-in would connect your audio here')
+    };
+  }
+
+  sheetModel() {
+    const s = this.state;
+    const deco = (opts) => opts.map((o, i) => Object.assign({ sep: i ? '0.5px solid #E0E0E5' : '0', fg: o.danger ? '#D70015' : '#111111', checked: !!o.checked }, o));
+    if (s.sheet === 'assign') {
+      const cur = s.assigned[s.sheetFor] || '';
+      return { title: 'Assign to', options: deco(this.team().map((t) => ({ label: t.label, checked: t.id === cur, pick: () => this.assignTo(s.sheetFor, t.id) }))) };
+    }
+    if (s.sheet === 'tenant') {
+      return { title: 'Tenant', options: deco([['', 'All Tenants'], ['A', 'Tenant A'], ['B', 'Tenant B'], ['H', 'Tenant H'], ['T', 'Tenant T']].map((p) => ({ label: p[1], checked: s.tenant === p[0], pick: () => this.setState({ tenant: p[0], sheet: '' }) }))) };
+    }
+    if (s.sheet === 'more') {
+      const id = s.sheetFor;
+      return { title: 'Call actions', options: deco([
+        { label: 'Copy link to call', pick: () => this.setState(Object.assign({ sheet: '' }, this.toastPatch('Link copied', null))) },
+        { label: 'Save recording to Files', pick: () => this.setState(Object.assign({ sheet: '' }, this.toastPatch('Recording saved to Files', null))) },
+        { label: 'Mark as unread', pick: () => { const read = Object.assign({}, this.state.read); read[id] = false; this.setState(Object.assign({ sheet: '', read: read, screen: 'list', audio: this.stoppedAudio() }, this.toastPatch('Marked as unread', null))); } },
+        { label: 'Open in Hub on the web', pick: () => this.setState(Object.assign({ sheet: '' }, this.toastPatch('Opens this call in Netic Hub', null))) }
+      ]) };
+    }
+    return { title: 'Add note', options: [] };
+  }
+
+  renderVals() {
+    const s = this.state;
+    const data = this.data();
+    const nFlagRes = data.filter((it) => it.queues.indexOf('flagged') >= 0 && s.resolved[it.id]).length;
+    const nXferRes = data.filter((it) => it.queues.indexOf('transferred') >= 0 && s.resolved[it.id]).length;
+    const qMeta = { flagged: ['Flagged', (95475 - nFlagRes).toLocaleString('en-US')], transferred: ['Transferred', String(9 - nXferRes)], all: ['All', ''], handled: ['Handled by Netic', ''] }[s.queue] || ['Flagged', ''];
+
+    let items = data.filter((it) => {
+      if (s.queue === 'all') return true;
+      if (it.queues.indexOf(s.queue) < 0) return false;
+      if (s.queue === 'handled') return true;
+      return !s.resolved[it.id];
+    });
+    if (s.tenant) items = items.filter((it) => it.tenant === s.tenant);
+    if (s.filter) items = items.filter((it) => this.tagOf(it) === s.filter);
+    const q = s.query.trim().toLowerCase();
+    if (q) items = items.filter((it) => (it.name + ' ' + it.phone + ' ' + it.summary + ' ' + it.calls.map((c) => c.summary).join(' ')).toLowerCase().indexOf(q) >= 0);
+    if (s.channel === 'messages') items = [];
+
+    const rows = items.map((it, i) => {
+      const tag = this.tagOf(it); const tc = this.tagColors(tag);
+      const sw = s.swipe.id === it.id ? s.swipe : null;
+      const asg = s.assigned[it.id] || '';
+      return {
+        id: it.id, time: it.time, name: it.name, tenant: it.tenant,
+        isTransfer: it.icon === 'transfer', isCall: it.icon !== 'transfer',
+        hasTag: !!tag, tag: tag, tagBg: tc[0], tagFg: tc[1], tagLive: tag === 'Live',
+        unreadBg: s.read[it.id] ? 'transparent' : '#1E9E4A',
+        hasAssignee: !!asg, assigneeInitials: asg ? this.teamOf(asg).initials : '',
+        sep: i ? '0.5px solid #E0E0E5' : '0',
+        dx: sw ? sw.dx : 0, trans: sw && sw.dragging ? 'none' : 'transform .25s ease',
+        actVis: sw && sw.dx !== 0 ? 'visible' : 'hidden',
+        resolveLabel: s.resolved[it.id] ? 'Reopen' : 'Resolve',
+        open: () => this.onRowClick(it.id),
+        down: (e) => this.onDown(e, it.id), move: (e) => this.onMove(e, it.id), up: (e) => this.onUp(e, it.id),
+        resolve: () => this.resolve(it.id, false), assign: () => this.openSheet('assign', it.id)
+      };
+    });
+    let empty = ['All caught up', 'There are no calls left in this queue.'];
+    if (s.channel === 'messages') empty = [{ flagged: 'No flagged messages', transferred: 'No transferred messages', all: 'No messages yet', handled: 'No messages handled by Netic' }[s.queue] || 'No messages', 'SMS conversations will show up here.'];
+    else if (q || s.filter || s.tenant) empty = ['No matching calls', 'Try a different search, filter or tenant.'];
+
+    const seg = (on) => ({ pressed: on ? 'true' : 'false', bg: on ? '#FFFFFF' : 'transparent', weight: on ? 600 : 500, shadow: on ? '0 1px 3px rgba(0,0,0,.12)' : 'none' });
+    const channels = [['calls', 'Calls'], ['messages', 'Messages']].map((c) => Object.assign({ label: c[1], pick: () => this.setState({ channel: c[0], swipe: this.noSwipe() }) }, seg(s.channel === c[0])));
+    const chips = [['', 'All'], ['Live', 'Live'], ['Booked', 'Booked'], ['Billing Inquiry', 'Billing Inquiry']].map((c) => {
+      const on = s.filter === c[0];
+      return { label: c[1], isDate: false, pressed: on ? 'true' : 'false', bg: on ? '#157F3D' : '#FFFFFF', fg: on ? '#FFFFFF' : '#111111', border: on ? '#157F3D' : '#E0E0E5', pick: () => this.setState({ filter: c[0], swipe: this.noSwipe() }) };
+    });
+    chips.push({ label: s.today ? 'Today' : 'Date', isDate: true, pressed: s.today ? 'true' : 'false', bg: s.today ? '#157F3D' : '#FFFFFF', fg: s.today ? '#FFFFFF' : '#111111', border: s.today ? '#157F3D' : '#E0E0E5', pick: () => this.setState({ today: !this.state.today }) });
+
+    const tabs = [['flagged', 'Flagged', '99+'], ['transferred', 'Transferred', String(9 - nXferRes)], ['all', 'All', ''], ['analytics', 'Analytics', ''], ['more', 'More', '']].map((d) => {
+      const on = s.tab === d[0];
+      return { label: d[1], badge: d[2], hasBadge: !!d[2], isFlag: d[0] === 'flagged', isXfer: d[0] === 'transferred', isAll: d[0] === 'all', isStats: d[0] === 'analytics', isMore: d[0] === 'more', current: on ? 'page' : 'false', color: on ? '#157F3D' : '#6B6B70', pick: () => this.setTab(d[0]) };
+    });
+
+    const it = this.item(s.selected);
+    let sel = { bullets: [], transfers: [], escalations: [], tags: [], bookings: [], notes: [] };
+    let calls = [];
+    if (it) {
+      const asg = s.assigned[it.id] || '';
+      const tag = this.tagOf(it); const tc = this.tagColors(tag);
+      const notes = (it.notes || []).concat(s.notes[it.id] || []);
+      sel = {
+        name: it.name, phone: it.phone, tenant: it.tenant, tenantChip: 'Tenant ' + it.tenant,
+        hasTag: !!tag, tag: tag, tagBg: tc[0], tagFg: tc[1],
+        assigneeLabel: asg ? this.teamOf(asg).label : 'Unassigned',
+        summary: it.summary, bullets: it.bullets.map((b) => ({ text: b })),
+        transfers: it.transfers, noTransfers: !it.transfers.length,
+        escalations: it.escalations, noEsc: !it.escalations.length,
+        tags: it.tags.map((t) => ({ label: t })), noTags: !it.tags.length,
+        bookings: it.bookings, noBookings: !it.bookings.length,
+        notes: notes, noNotes: !notes.length
+      };
+      calls = it.calls.map((c, i) => this.callView(c, i, false));
+    }
+    const detailTabs = [['activity', 'Activity'], ['details', 'Details']].map((d) => Object.assign({ label: d[1], pick: () => this.setState({ detailTab: d[0] }) }, seg(s.detailTab === d[0])));
+
+    let tv = {}; let lines = []; let tName = '';
+    if (s.screen === 'transcript') {
+      const tc = this.findCall(s.tCall);
+      if (tc) {
+        tv = this.callView(tc, 0, true);
+        tName = this.shortName(this.ownerOf(tc.id));
+        const raw = tc.transcript || this.genTranscript(tc);
+        const a = s.audio; const cur = a.callId === tc.id;
+        lines = raw.map((l, i) => {
+          const next = raw[i + 1] ? raw[i + 1].t : 1e9;
+          const active = cur && (a.playing || a.pos > 0) && a.pos >= l.t && a.pos < next;
+          return { who: l.ai ? 'Netic AI' : 'Caller', t: this.fmt(l.t), text: l.text, align: l.ai ? 'flex-start' : 'flex-end', bg: l.ai ? '#F0F0F3' : '#DDF1E3', ring: active ? '0 0 0 2px #157F3D' : 'none', seek: () => this.seekTo(tc, l.t) };
+        });
+      }
+    }
+
+    const analyticsRows = [['Inbound', 'Calls and messages Netic answered', 'in', '#2A6FDB'], ['Outbound', 'Campaign and follow-up calls', 'out', '#8A4FD8'], ['Operational', 'Bookings, transfers and escalations', 'ops', '#157F3D']].map((r, i) => ({ label: r[0], sub: r[1], isIn: r[2] === 'in', isOut: r[2] === 'out', isOps: r[2] === 'ops', iconBg: r[3], sep: i ? '0.5px solid #E0E0E5' : '0', pick: () => this.say(r[0] + ' analytics would open here') }));
+    const moreRows = [
+      { label: 'Handled by Netic', isHandled: true, iconBg: '#157F3D', count: String(data.filter((x) => x.queues.indexOf('handled') >= 0).length), pick: () => this.setState({ screen: 'list', queue: 'handled', filter: '', query: '' }) },
+      { label: 'Campaigns', isCampaign: true, iconBg: '#D9730D', count: '', pick: () => this.say('Campaigns would open here') },
+      { label: 'Call Audit', isAudit: true, iconBg: '#2A6FDB', count: '', pick: () => this.say('Call Audit would open here') }
+    ].map((m, i) => Object.assign({ isHandled: false, isCampaign: false, isAudit: false, hasCount: !!m.count, sep: i ? '0.5px solid #E0E0E5' : '0' }, m));
+
+    const sm = this.sheetModel();
+    const showTabBar = ['list', 'analytics', 'more'].indexOf(s.screen) >= 0;
+    const isRes = it ? !!s.resolved[it.id] : false;
+
+    return {
+      isList: s.screen === 'list', isDetail: s.screen === 'detail', isTranscript: s.screen === 'transcript', isAnalytics: s.screen === 'analytics', isMore: s.screen === 'more',
+      showTabBar: showTabBar, fromMore: s.queue === 'handled', notFromMore: s.queue !== 'handled',
+      tenantLabel: s.tenant ? 'Tenant ' + s.tenant : 'All Tenants',
+      queueTitle: qMeta[0], queueCount: qMeta[1],
+      query: s.query, hasQuery: !!s.query,
+      onQuery: (e) => this.setState({ query: e.target.value, swipe: this.noSwipe() }),
+      clearQuery: () => this.setState({ query: '' }),
+      channels: channels, chips: chips, rows: rows, hasRows: rows.length > 0, noRows: rows.length === 0, emptyTitle: empty[0], emptyBody: empty[1],
+      tabs: tabs,
+      openTenant: () => this.openSheet('tenant'), goMore: () => this.setTab('more'), backToMore: () => this.setState({ screen: 'more' }),
+      sel: sel, calls: calls, detailTabs: detailTabs, isActivity: s.detailTab === 'activity', isDetailsTab: s.detailTab === 'details',
+      back: () => this.setState({ screen: 'list', audio: this.stoppedAudio() }), backLabel: qMeta[0],
+      assignSel: () => this.openSheet('assign', s.selected), noteSel: () => this.openSheet('note', s.selected),
+      resolveSel: () => this.resolve(s.selected, true), openMore: () => this.openSheet('more', s.selected),
+      callCustomer: () => this.say('Opens Phone to call ' + (it ? it.phone : '')),
+      textCustomer: () => this.say('Opens Messages to text ' + (it ? it.phone : '')),
+      copyPhone: () => this.say('Phone number copied'),
+      resolveLabel: isRes ? 'Reopen' : 'Resolve', resolveBg: isRes ? '#636366' : '#157F3D',
+      tv: tv, lines: lines, tName: tName, backFromTranscript: () => this.setState({ screen: 'detail' }),
+      analyticsRows: analyticsRows, moreRows: moreRows, signOut: () => this.say('Sign out is disabled in this mockup'),
+      hasSheet: !!s.sheet, isNoteSheet: s.sheet === 'note', isOptionSheet: !!s.sheet && s.sheet !== 'note',
+      sheetTitle: sm.title, sheetOptions: sm.options, sheetForName: this.shortName(this.item(s.sheetFor)),
+      closeSheet: () => this.setState({ sheet: '' }),
+      noteDraft: s.noteDraft, onNoteDraft: (e) => this.setState({ noteDraft: e.target.value }), saveNote: () => this.saveNote(),
+      saveColor: s.noteDraft.trim() ? '#157F3D' : '#8E8E93',
+      hasToast: !!s.toast, toastText: s.toast ? s.toast.text : '', toastHasUndo: !!(s.toast && s.toast.undo), undo: () => this.undo(),
+      toastBottom: s.screen === 'transcript' ? 40 : 100
+    };
+  }
+}
+
+window.__mount(Component);</script>
+</body>
+</html>
